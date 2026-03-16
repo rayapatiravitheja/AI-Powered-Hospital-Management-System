@@ -1,0 +1,12 @@
+const express = require('express');
+const router = express.Router();
+const { createDraftBill, getBillByNumber, finalizeBill, getPatientBills, getAllBills } = require('../controllers/billController');
+const { protect, authorize } = require('../middleware/authMiddleware');
+
+router.post('/draft', protect, authorize('admin', 'receptionist', 'pharmacist', 'doctor'), createDraftBill);
+router.get('/number/:billNumber', getBillByNumber);
+router.put('/finalize/:id', protect, authorize('admin', 'pharmacist', 'doctor'), finalizeBill);
+router.get('/patient/:patientId', protect, authorize('admin', 'receptionist', 'pharmacist', 'doctor'), getPatientBills);
+router.get('/', protect, authorize('admin', 'receptionist', 'pharmacist'), getAllBills);
+
+module.exports = router;
