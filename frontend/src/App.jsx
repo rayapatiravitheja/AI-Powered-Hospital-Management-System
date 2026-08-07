@@ -19,6 +19,7 @@ const PatientPortal = lazy(() => import('./pages/PatientPortal'));
 const EHR = lazy(() => import('./pages/EHR'));
 const Appointments = lazy(() => import('./pages/Appointments'));
 const PharmacistHome = lazy(() => import('./pages/PharmacistHome'));
+const Landing = lazy(() => import('./pages/Landing'));
 
 const RouteLoader = () => (
   <div className="min-h-[30vh] flex items-center justify-center text-sm font-semibold text-slate-500">
@@ -48,7 +49,8 @@ const AppContent = () => {
     );
   }
 
-  const showShell = isAuthenticated && !isLoginPage;
+  const isLandingPage = location.pathname === '/' && !isAuthenticated;
+  const showShell = isAuthenticated && !isLoginPage && !isLandingPage;
 
   return (
     <div className="min-h-screen flex overflow-hidden bg-gradient-to-b from-slate-50 to-slate-100">
@@ -88,7 +90,7 @@ const AppContent = () => {
                       <Dashboard />
                     )
                   ) : (
-                    <Navigate to="/login" />
+                    <Landing />
                   )
                 }
               />

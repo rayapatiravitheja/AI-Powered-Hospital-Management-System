@@ -2,7 +2,8 @@ const express = require('express');
 const router = express.Router();
 const {
     registerPatient, getAllPatients, getPatientById, getPatientByToken,
-    deletePatient, addVisit, getPatientVisits, patientLogin, getPatientPrescriptions
+    deletePatient, addVisit, getPatientVisits, patientLogin, getPatientPrescriptions,
+    exportFHIRPatient
 } = require('../controllers/patientController');
 const { registerAndBookIntelligent } = require('../controllers/intelligentBookingController');
 const { getEligiblePatients, sendFollowUp, recordResponse, getFlaggedPatients } = require('../controllers/followUpController');
@@ -16,6 +17,7 @@ const { validate, patientSchema, visitSchema } = require('../middleware/validati
 // Public Patient Portal Routes
 router.post('/login', patientLogin);
 router.get('/:id/prescriptions', getPatientPrescriptions);
+router.get('/:id/fhir', exportFHIRPatient);
 router.post('/intelligent-book', registerAndBookIntelligent);
 router.get('/follow-up/eligible', protect, authorize('admin', 'doctor', 'receptionist'), getEligiblePatients);
 router.get('/follow-up/flagged', protect, authorize('admin', 'doctor'), getFlaggedPatients);

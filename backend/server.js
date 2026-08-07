@@ -38,8 +38,15 @@ app.use(morgan('dev'));
 app.use(globalRateLimiter);
 app.use(sanitizeRequest);
 
+const { swaggerSpec, swaggerHtml } = require('./config/swagger');
+const errorHandler = require('./middleware/errorHandler');
+
 // Serve uploaded EHR files as static assets
 app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
+
+// Swagger API Documentation
+app.get('/api/docs/json', (_req, res) => res.json(swaggerSpec));
+app.get('/api/docs', (_req, res) => res.send(swaggerHtml));
 
 // Routes
 app.use('/api/auth', authRoutes);
@@ -57,6 +64,9 @@ app.use('/api/audit', auditRoutes);
 app.get('/', (req, res) => {
     res.send('HQMS API is running...');
 });
+
+// Centralized Error Handling Middleware
+app.use(errorHandler);
 
 // Database Connection
 const PORT = process.env.PORT || 5000;

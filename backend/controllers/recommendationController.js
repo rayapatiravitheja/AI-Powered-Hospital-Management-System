@@ -122,3 +122,43 @@ exports.getTriagePrediction = async (req, res) => {
         return res.status(500).json({ message: 'Triage service unavailable' });
     }
 };
+
+// @desc    AI Medical Report Analyzer (Phase 2)
+// @route   POST /api/recommendations/analyze-report
+exports.analyzeReport = async (req, res) => {
+    try {
+        const { reportText, structuredData } = req.body;
+        const mlRes = await axios.post(`${ML_SERVICE_URL}/analyze-report`, { reportText, structuredData });
+        return res.json(mlRes.data);
+    } catch (err) {
+        console.error('ML Report Analyzer Error:', err.message);
+        return res.status(500).json({ message: 'Medical Report Analyzer service unavailable' });
+    }
+};
+
+// @desc    Medical Knowledge Assistant / RAG (Phase 2)
+// @route   POST /api/recommendations/medical-rag
+exports.queryMedicalRAG = async (req, res) => {
+    try {
+        const { query } = req.body;
+        const mlRes = await axios.post(`${ML_SERVICE_URL}/medical-rag`, { query });
+        return res.json(mlRes.data);
+    } catch (err) {
+        console.error('Medical RAG Error:', err.message);
+        return res.status(500).json({ message: 'Medical Knowledge RAG service unavailable' });
+    }
+};
+
+// @desc    AI Doctor Copilot Assistance (Phase 2)
+// @route   POST /api/recommendations/copilot
+exports.getDoctorCopilot = async (req, res) => {
+    try {
+        const { symptoms, vitals, patientId } = req.body;
+        const mlRes = await axios.post(`${ML_SERVICE_URL}/doctor-copilot`, { symptoms, vitals, patientId });
+        return res.json(mlRes.data);
+    } catch (err) {
+        console.error('Doctor Copilot Error:', err.message);
+        return res.status(500).json({ message: 'Doctor Copilot service unavailable' });
+    }
+};
+

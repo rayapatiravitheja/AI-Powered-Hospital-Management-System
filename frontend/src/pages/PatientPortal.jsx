@@ -29,6 +29,11 @@ const PatientPortal = () => {
     const [prescriptions, setPrescriptions] = useState([]);
     const [loadingRecords, setLoadingRecords] = useState(false);
 
+    // Estimator State
+    const [facilities, setFacilities] = useState([]);
+    const [selectedServices, setSelectedServices] = useState([]);
+    const [estimatorTotal, setEstimatorTotal] = useState(0);
+
     const API_BASE = 'http://localhost:5000/api';
 
     // Persist session
@@ -115,9 +120,19 @@ const PatientPortal = () => {
         }
     }, [patient]);
 
+    const fetchFacilities = useCallback(async () => {
+        try {
+            const res = await axios.get(`${API_BASE}/facilities`);
+            setFacilities(res.data);
+        } catch(err) {
+            console.error(err);
+        }
+    }, []);
+
     useEffect(() => {
         if (activeTab === 'records') fetchPrescriptions();
-    }, [activeTab, fetchPrescriptions]);
+        if (activeTab === 'estimate' && facilities.length === 0) fetchFacilities();
+    }, [activeTab, fetchPrescriptions, fetchFacilities, facilities.length]);
 
     return (
         <div className="max-w-4xl mx-auto space-y-8 animate-in fade-in slide-in-from-bottom-4">
@@ -187,6 +202,7 @@ const PatientPortal = () => {
                         {[
                             { id: 'queue', label: 'Queue Status', icon: Timer },
                             { id: 'booking', label: 'Intelligent Booking', icon: Calendar },
+                            { id: 'estimate', label: 'Bill Estimator', icon: Receipt },
                             { id: 'records', label: 'Medical History', icon: ClipboardList }
                         ].map(tab => {
                             // Records tab only for logged in patients
@@ -299,6 +315,53 @@ const PatientPortal = () => {
                                     </button>
                                     <p className="text-[9px] text-center font-bold text-slate-400 uppercase tracking-widest animate-pulse">Our engine will auto-select the best doctor with least load.</p>
                                 </div>
+                            </section>
+                        </div>
+                    )}
+
+                    {/* TAB: Estimator */}
+                    {activeTab === 'estimate' && (
+                        <div className="space-y-6 animate-in fade-in slide-in-from-right-4">
+                            <section className="bg-white p-10 rounded-[3rem] shadow-xl border border-slate-100">
+                                <h3 className="text-xs font-black text-slate-400 uppercase tracking-[0.2em] mb-8 text-center">Cost Estimator</h3>
+                                
+                                <div className="space-y-4 max-h-80 overflow-y-auto pr-4 mb-8 custom-scrollbar">
+                                    {facilities.map(fac => (
+                                        <div key={fac._id} className="flex justify-between items-center p-4 bg-slate-50 rounded-2xl border border-slate-100 shadow-sm hover:border-primary-100 transition-colors cursor-pointer"
+                                             onClick={() => {
+                                                 const isSelected = selectedServices.find(s => s._id === fac._id);
+                                                 if (isSelected) {
+                                                     setSelectedServices(selectedServices.filter(s => s._id !== fac._id));
+                                                     setEstimatorTotal(prev => prev - fac.price);
+                                                 } else {
+                                                     setSelectedServices([...selectedServices, fac]);
+                                                     setEstimatorTotal(prev => prev + fac.price);
+                                                 }
+                                             }}>
+                                            <div>
+                                                <h4 className="font-bold text-slate-800">{fac.name}</h4>
+                                                <p className="text-[10px] uppercase font-black tracking-widest text-primary-500">{fac.department}</p>
+                                            </div>
+                                            <div className="flex items-center gap-4">
+                                                <span className="font-black text-slate-900">₹{fac.price}</span>
+                                                <div className={`w-6 h-6 rounded-full flex items-center justify-center border-2 transition-all ${selectedServices.find(s => s._id === fac._id) ? 'bg-primary-500 border-primary-500 text-white' : 'border-slate-300 border-transparent'}`}>
+                                                    {selectedServices.find(s => s._id === fac._id) && <CheckCircle size={14} />}
+                                                </div>
+                                            </div>
+                                        </div>
+                                    ))}
+                                </div>
+                                
+                                <div className="bg-slate-900 p-6 rounded-3xl flex justify-between items-center text-white shadow-2xl">
+                                    <div>
+                                        <p className="text-[10px] font-black tracking-widest uppercase text-slate-400">Estimated Total</p>
+                                        <p className="text-3xl font-black">₹{estimatorTotal}</p>
+                                    </div>
+                                    <div className="bg-primary-500 p-3 rounded-2xl">
+                                        <Receipt size={24} />
+                                    </div>
+                                </div>
+                                <p className="text-[9px] font-bold text-slate-400 mt-4 text-center">Note: This is an estimated cost. Final billing may vary based on doctor's prescription.</p>
                             </section>
                         </div>
                     )}

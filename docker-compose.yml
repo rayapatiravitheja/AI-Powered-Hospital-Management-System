@@ -1,0 +1,67 @@
+version: '3.8'
+
+services:
+  mongodb:
+    image: mongo:latest
+    container_name: hqms-mongodb
+    restart: always
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+    networks:
+      - hqms-network
+
+  ml_service:
+    build:
+      context: ./ml_service
+      dockerfile: Dockerfile
+    container_name: hqms-ml-service
+    restart: always
+    ports:
+      - "5001:5001"
+    environment:
+      - PORT=5001
+    networks:
+      - hqms-network
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: hqms-backend
+    restart: always
+    ports:
+      - "5000:5000"
+    environment:
+      - PORT=5000
+      - MONGO_URI=mongodb://mongodb:27017/hqms
+      - ML_SERVICE_URL=http://ml_service:5001
+      - CLIENT_ORIGIN=http://localhost:8080
+      - JWT_SECRET=production_super_secret_jwt_key_hqms_2026_sanfeevani_ai
+      - JWT_REFRESH_SECRET=production_super_secret_refresh_key_hqms_2026_sanjeevani_ai
+    depends_on:
+      - mongodb
+      - ml_service
+    networks:
+      - hqms-network
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: hqms-frontend
+    restart: always
+    ports:
+      - "8080:80"
+    depends_on:
+      - backend
+    networks:
+      - hqms-network
+
+networks:
+  hqms-network:
+    driver: bridge
+
+volumes:
+  mongo_data:

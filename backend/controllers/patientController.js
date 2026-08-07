@@ -78,8 +78,21 @@ exports.registerPatient = async (req, res) => {
 
         let selectedDoctor = null;
         if (availableDoctors.length > 0) {
-            settings.lastAssignedDoctorIndex = (settings.lastAssignedDoctorIndex + 1) % availableDoctors.length;
-            selectedDoctor = availableDoctors[settings.lastAssignedDoctorIndex];
+            // AI-Intelligent Load Balancing: Find doctor with the minimum active patient queue
+            let minLoad = Infinity;
+            
+            for (const doc of availableDoctors) {
+                // Check how many active patients this doctor is currently handling
+                const currentLoad = await Patient.countDocuments({
+                    assignedDoctor: doc._id,
+                    status: { $in: ['Waiting', 'Consulting'] }
+                });
+                
+                if (currentLoad < minLoad) {
+                    minLoad = currentLoad;
+                    selectedDoctor = doc;
+                }
+            }
         }
 
         await settings.save();
@@ -417,3 +430,61 @@ exports.getPatientPrescriptions = async (req, res) => {
         return res.status(500).json({ message: err.message });
     }
 };
+
+// @desc    Export Patient in HL7 FHIR R4 Standard Format (Phase 5 Enterprise Integration)
+// @route   GET /api/patients/:id/fhir
+exports.exportFHIRPatient = async (req, res) => {
+    try {
+        if (!isValidMongoId(req.params.id)) {
+            return res.status(400).json({ message: 'Invalid patient ID' });
+        }
+
+        const patient = await Patient.findById(req.params.id);
+        if (!patient) return res.status(404).json({ message: 'Patient not found' });
+
+        const fhirPatient = {
+            resourceType: "Patient",
+            id: patient._id.toString(),
+            identifier: [
+                {
+                    use: "official",
+                    system: "http://hqms.sanjeevani.ai/patient-ids",
+                    value: patient.patientId || patient._id.toString()
+                }
+            ],
+            active: true,
+            name: [
+                {
+                    use: "official",
+                    text: patient.name
+                }
+            ],
+            telecom: [
+                {
+                    system: "phone",
+                    value: patient.contact || "N/A",
+                    use: "mobile"
+                }
+            ],
+            gender: (patient.gender || "unknown").toLowerCase(),
+            extension: [
+                {
+                    url: "http://hqms.sanjeevani.ai/fhir/StructureDefinition/patient-age",
+                    valueInteger: patient.age || 0
+                },
+                {
+                    url: "http://hqms.sanjeevani.ai/fhir/StructureDefinition/triage-category",
+                    valueString: patient.triageCategory || patient.priority || "Normal"
+                }
+            ],
+            managingOrganization: {
+                display: "Sanjeevani AI Systems - HQMS Hospital"
+            }
+        };
+
+        return res.json(fhirPatient);
+    } catch (err) {
+        return res.status(500).json({ message: err.message });
+    }
+};
+
