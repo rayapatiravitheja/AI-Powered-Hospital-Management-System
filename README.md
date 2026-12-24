@@ -16,89 +16,89 @@ The system connects **patients, doctors, receptionists, pharmacists, and adminis
 
 ### 🤖 AI-Powered Patient Triage
 
-* AI-based symptom and severity analysis.
-* Flask-based machine learning service.
-* `scikit-learn` model for severity prediction.
-* Automatic fallback severity logic if the ML service is unavailable.
-* Helps prioritize emergency and high-severity patients.
+- AI-based symptom and severity analysis.
+- Flask-based machine learning service.
+- `scikit-learn` model for severity prediction.
+- Automatic fallback severity logic if the ML service is unavailable.
+- Helps prioritize emergency and high-severity patients.
 
 ### 🎫 Real-Time Queue Management
 
-* Token-based patient registration.
-* Live queue updates using Socket.IO.
-* Emergency/priority queue handling.
-* Queue statistics and monitoring.
-* Next-patient dispatch.
-* Patient completion tracking.
+- Token-based patient registration.
+- Live queue updates using Socket.IO.
+- Emergency/priority queue handling.
+- Queue statistics and monitoring.
+- Next-patient dispatch.
+- Patient completion tracking.
 
 ### 👨‍⚕️ Doctor & Room Assignment
 
-* Automatic doctor assignment during patient registration.
-* Automatic room allocation based on availability.
-* Doctor weekly shift configuration.
-* Reduces manual coordination and waiting time.
+- Automatic doctor assignment during patient registration.
+- Automatic room allocation based on availability.
+- Doctor weekly shift configuration.
+- Reduces manual coordination and waiting time.
 
 ### 🩺 Electronic Health Records (EHR)
 
-* Complete patient visit timeline.
-* Medical history tracking.
-* Visit records and clinical information.
-* Manual/automatic audit provenance.
-* EHR filtering.
-* PDF report export.
+- Complete patient visit timeline.
+- Medical history tracking.
+- Visit records and clinical information.
+- Manual/automatic audit provenance.
+- EHR filtering.
+- PDF report export.
 
 ### 💊 Pharmacy & Medicine Management
 
-* Medicine inventory management.
-* Stock tracking.
-* Automatic inventory reduction during billing.
-* Symptom-based medicine recommendations.
-* Pharmacist dashboard.
-* Previous billing information.
+- Medicine inventory management.
+- Stock tracking.
+- Automatic inventory reduction during billing.
+- Symptom-based medicine recommendations.
+- Pharmacist dashboard.
+- Previous billing information.
 
 ### 💳 Billing Management
 
-* Draft billing workflow.
-* Bill finalization.
-* Automatic bill number generation.
-* Unique bill number enforcement.
-* Inventory stock reduction after billing.
-* Billing history.
+- Draft billing workflow.
+- Bill finalization.
+- Automatic bill number generation.
+- Unique bill number enforcement.
+- Inventory stock reduction after billing.
+- Billing history.
 
 ### 📅 Appointment Scheduling
 
-* Doctor availability management.
-* Weekly doctor shift configuration.
-* Automatic appointment slot generation.
-* Conflict detection.
-* Appointment status management.
+- Doctor availability management.
+- Weekly doctor shift configuration.
+- Automatic appointment slot generation.
+- Conflict detection.
+- Appointment status management.
 
 ### 🏢 Hospital Facilities
 
-* Facility management.
-* Facility availability tracking.
-* Symptom-based facility recommendations.
-* Integration with patient workflow.
+- Facility management.
+- Facility availability tracking.
+- Symptom-based facility recommendations.
+- Integration with patient workflow.
 
 ### 🔐 Authentication & Authorization
 
-* JWT authentication.
-* Access and refresh token system.
-* HTTP-only cookies.
-* Role-based authorization.
-* Protected API routes.
-* Role-aware frontend navigation.
+- JWT authentication.
+- Access and refresh token system.
+- HTTP-only cookies.
+- Role-based authorization.
+- Protected API routes.
+- Role-aware frontend navigation.
 
 ---
 
 ## 👥 User Roles
 
-| Role                   | Responsibilities                                                     |
-| ---------------------- | -------------------------------------------------------------------- |
+| Role                | Responsibilities                                                     |
+| ------------------- | -------------------------------------------------------------------- |
 | 👨‍💼 **Admin**        | Manage users, doctors, medicines, facilities and hospital operations |
 | 👨‍⚕️ **Doctor**       | Manage patients, consultations, EHR and appointments                 |
 | 🧑‍💼 **Receptionist** | Register patients, generate tokens, manage queues and appointments   |
-| 💊 **Pharmacist**      | Manage medicines, inventory and billing information                  |
+| 💊 **Pharmacist**   | Manage medicines, inventory and billing information                  |
 
 ---
 
@@ -172,32 +172,32 @@ If the ML service is unavailable, HQMS uses a **fallback severity classification
 
 ### Frontend
 
-* React
-* Vite
-* Tailwind CSS
-* Axios
-* Recharts
-* jsPDF
-* Socket.IO Client
+- React
+- Vite
+- Tailwind CSS
+- Axios
+- Recharts
+- jsPDF
+- Socket.IO Client
 
 ### Backend
 
-* Node.js
-* Express.js
-* Mongoose
-* Socket.IO
-* JWT
+- Node.js
+- Express.js
+- Mongoose
+- Socket.IO
+- JWT
 
 ### AI / Machine Learning
 
-* Python
-* Flask
-* scikit-learn
-* Joblib
+- Python
+- Flask
+- scikit-learn
+- Joblib
 
 ### Database
 
-* MongoDB
+- MongoDB
 
 ---
 
@@ -213,18 +213,21 @@ HQMS/
 │   └── ...
 │
 ├── backend/
+│   ├── config/
 │   ├── controllers/
+│   ├── data/
+│   ├── middleware/
 │   ├── models/
 │   ├── routes/
-│   ├── middleware/
-│   ├── services/
-│   ├── Symptoms.txt
+│   ├── tests/
+│   ├── utils/
 │   ├── package.json
 │   └── ...
 │
 ├── ml_service/
 │   ├── app.py
-│   ├── model/
+│   ├── train_model.py
+│   ├── test_app.py
 │   ├── requirements.txt
 │   └── ...
 │
@@ -239,11 +242,11 @@ HQMS/
 
 Make sure you have installed:
 
-* Node.js
-* npm
-* Python 3.x
-* MongoDB
-* Git
+- Node.js
+- npm
+- Python 3.x
+- MongoDB
+- Git
 
 ---
 
@@ -323,6 +326,12 @@ Frontend:
 http://localhost:5173
 ```
 
+Optional: create `frontend/.env` to override the backend URL (defaults to `http://localhost:5000`):
+
+```env
+VITE_API_URL=http://localhost:5000
+```
+
 ---
 
 # 🔑 Default Development Accounts
@@ -363,8 +372,8 @@ GET /api/patients/token/:token
 ```text
 GET /api/queue
 GET /api/queue/stats
-GET /api/queue/next
-GET /api/queue/complete/:id
+POST /api/queue/next
+POST /api/queue/complete/:id
 ```
 
 ### Doctors & Shifts
@@ -378,7 +387,8 @@ GET /api/doctors/:id/shifts
 
 ```text
 POST /api/bills/draft
-POST /api/bills/finalize/:id
+PUT /api/bills/finalize/:id
+PUT /api/bills/dispense/:id
 GET /api/bills/number/:billNumber
 GET /api/bills
 ```
@@ -388,13 +398,13 @@ GET /api/bills
 ```text
 GET /api/appointments
 GET /api/appointments/slots
-GET /api/appointments/:id/status
+PATCH /api/appointments/:id/status
 ```
 
 ### Recommendations
 
 ```text
-GET /api/recommendations/symptoms
+POST /api/recommendations/symptoms
 ```
 
 ### Facilities, Medicines & Analytics
@@ -406,6 +416,20 @@ GET /api/stats/analytics
 ```
 
 > Most endpoints are protected using role-based authorization.
+
+---
+
+# 🧪 Testing
+
+```bash
+# Backend
+cd backend
+node --test tests/priorityQueue.test.js
+
+# ML Service
+cd ml_service
+python -m unittest test_app.py
+```
 
 ---
 
@@ -477,10 +501,10 @@ HQMS uses **MongoDB** as its primary database.
 
 The backend automatically initializes development seed data during startup, including:
 
-* Users
-* Doctors
-* Facilities
-* Medicines
+- Users
+- Doctors
+- Facilities
+- Medicines
 
 Bill numbers are generated atomically and enforced as unique identifiers to prevent duplicate billing numbers.
 
@@ -490,15 +514,15 @@ Bill numbers are generated atomically and enforced as unique identifiers to prev
 
 HQMS includes:
 
-* JWT authentication
-* Access & refresh tokens
-* HTTP-only cookies
-* Role-based authorization
-* Protected API endpoints
-* Role-aware navigation
-* Environment-based configuration
-* Unique bill number enforcement
-* EHR audit provenance
+- JWT authentication
+- Access & refresh tokens
+- HTTP-only cookies
+- Role-based authorization
+- Protected API endpoints
+- Role-aware navigation
+- Environment-based configuration
+- Unique bill number enforcement
+- EHR audit provenance
 
 > For production deployment, use HTTPS, secure cookies, strong secrets, rate limiting, input validation, monitoring, and managed secret storage.
 
@@ -506,32 +530,22 @@ HQMS includes:
 
 # 🚀 Future Enhancements
 
-* 📱 Patient & Doctor mobile applications
-* 🔔 SMS / Email / Push notifications
-* 🧠 Advanced AI-assisted diagnosis
-* 📊 Predictive patient volume forecasting
-* 🏥 Multi-hospital and multi-branch support
-* 💳 Online payment integration
-* 📄 Automated medical report generation
-* 🗣️ Voice-assisted patient registration
-* 📈 Advanced hospital analytics
-* ☁️ Cloud-native deployment
-* 🛡️ Advanced audit and security monitoring
+- 📱 Patient & Doctor mobile applications
+- 🔔 SMS / Email / Push notifications
+- 🧠 Advanced AI-assisted diagnosis
+- 📊 Predictive patient volume forecasting
+- 🏥 Multi-hospital and multi-branch support
+- 💳 Online payment integration
+- 📄 Automated medical report generation
+- 🗣️ Voice-assisted patient registration
+- 📈 Advanced hospital analytics
+- ☁️ Cloud-native deployment
+- 🛡️ Advanced audit and security monitoring
 
 ---
 
 # 📜 License
 
 This project is licensed under the **MIT License**.
-
----
-
-## 👨‍💻 Project
-
-**AI-Powered Hospital Management System (HQMS)**
-
-Built with:
-
-`React` · `Node.js` · `Express.js` · `MongoDB` · `Python` · `Flask` · `scikit-learn` · `Socket.IO`
 
 > **HQMS — Connecting AI, clinical workflows, and hospital operations in one intelligent platform.**

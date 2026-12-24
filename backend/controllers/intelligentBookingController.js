@@ -52,11 +52,13 @@ exports.registerAndBookIntelligent = async (req, res) => {
         let triageLevel = 'Green';
 
         try {
-            const aiRes = await axios.post(`${ML_SERVICE_URL}/analyze`, {
-                symptoms: symptoms
+            const aiRes = await axios.post(`${ML_SERVICE_URL}/predict`, {
+                symptoms: Array.isArray(symptoms) ? symptoms : [symptoms],
+                age: age || 30
             });
-            predictedDept = aiRes.data.department || predictedDept;
-            triageLevel = aiRes.data.triage_level || triageLevel;
+            predictedDept = aiRes.data.recommendedDepartment || predictedDept;
+            const sev = aiRes.data.severityClass;
+            triageLevel = sev === 'Critical' ? 'Red' : (sev === 'High' ? 'Yellow' : 'Green');
         } catch (aiErr) {
             console.error('AI Service unreachable, using defaults');
         }
@@ -135,9 +137,9 @@ exports.registerAndBookIntelligent = async (req, res) => {
         await appointment.save();
 
         // Push to priority queue for real-time visibility
-        const queue = require('../utils/PriorityQueue');
+        const queue = require('../utils/QueueProvider');
         patient.severityScore = triageLevel === 'Red' ? 100 : (triageLevel === 'Yellow' ? 50 : 10);
-        queue.push(patient);
+        await queue.push(patient);
 
         // Emit socket event
         try {

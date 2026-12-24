@@ -3,6 +3,7 @@ import axios from 'axios';
 import { Volume2, Users, ArrowRight } from 'lucide-react';
 
 import io from 'socket.io-client';
+import { API_BASE, API_ORIGIN } from '../config';
 
 const Display = () => {
     const [queue, setQueue] = useState({ waiting: [], consulting: [] });
@@ -11,8 +12,8 @@ const Display = () => {
     useEffect(() => {
         const fetchData = async () => {
             try {
-                const qRes = await axios.get('http://localhost:5000/api/queue');
-                const sRes = await axios.get('http://localhost:5000/api/queue/stats');
+                const qRes = await axios.get(`${API_BASE}/queue`);
+                const sRes = await axios.get(`${API_BASE}/queue/stats`);
                 setQueue(qRes.data);
                 setStats(sRes.data);
             } catch (err) { console.error(err); }
@@ -21,7 +22,7 @@ const Display = () => {
         fetchData();
 
         // Connect to Socket.io
-        const socket = io('http://localhost:5000');
+        const socket = io(API_ORIGIN);
 
         socket.on('connect', () => console.log('Connected to WebSocket'));
 

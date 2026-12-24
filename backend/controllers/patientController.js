@@ -85,7 +85,7 @@ exports.registerPatient = async (req, res) => {
                 // Check how many active patients this doctor is currently handling
                 const currentLoad = await Patient.countDocuments({
                     assignedDoctor: doc._id,
-                    status: { $in: ['Waiting', 'Consulting'] }
+                    status: { $in: ['Waiting', 'In-Consultation'] }
                 });
                 
                 if (currentLoad < minLoad) {

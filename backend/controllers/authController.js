@@ -7,7 +7,12 @@ const ACCESS_TOKEN_TTL = '15m';
 const REFRESH_TOKEN_TTL = '7d';
 const PASSWORD_POLICY = /^(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).{8,}$/;
 
-const getJwtSecret = () => process.env.JWT_SECRET || 'secret123';
+const getJwtSecret = () => {
+    if (process.env.NODE_ENV === 'production' && !process.env.JWT_SECRET) {
+        throw new Error('JWT_SECRET must be set in production');
+    }
+    return process.env.JWT_SECRET || 'secret123';
+};
 const getRefreshSecret = () => process.env.JWT_REFRESH_SECRET || `${getJwtSecret()}_refresh`;
 
 const buildCookieOptions = (maxAgeMs) => ({

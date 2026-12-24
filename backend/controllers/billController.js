@@ -104,3 +104,22 @@ exports.getAllBills = async (req, res) => {
         res.status(500).json({ message: err.message });
     }
 };
+
+// @desc    Mark bill medicines as dispensed
+// @route   PUT /api/bills/dispense/:id
+exports.dispenseBill = async (req, res) => {
+    try {
+        if (!isValidMongoId(req.params.id)) {
+            return res.status(400).json({ message: 'Invalid bill ID' });
+        }
+        const bill = await Bill.findByIdAndUpdate(
+            req.params.id,
+            { dispensed: true, dispensedAt: new Date() },
+            { new: true }
+        );
+        if (!bill) return res.status(404).json({ message: 'Bill not found' });
+        res.json(bill);
+    } catch (err) {
+        res.status(500).json({ message: err.message });
+    }
+};

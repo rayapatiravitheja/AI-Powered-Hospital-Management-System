@@ -4,8 +4,9 @@ module.exports = {
     init: (httpServer) => {
         io = require('socket.io')(httpServer, {
             cors: {
-                origin: "*",
-                methods: ["GET", "POST"]
+                origin: process.env.CLIENT_ORIGIN || 'http://localhost:5173',
+                methods: ["GET", "POST"],
+                credentials: true
             }
         });
         return io;

@@ -1,5 +1,6 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
+import { API_BASE } from '../config';
 import { 
   Stethoscope, 
   Activity, 
@@ -36,7 +37,7 @@ const Landing = () => {
     const [stats, setStats] = React.useState({ waitingCount: 0, avgWaitTime: 0, completedToday: 0 });
 
     React.useEffect(() => {
-        fetch('http://localhost:5000/api/queue/stats')
+        fetch(`${API_BASE}/queue/stats`)
             .then(res => res.json())
             .then(data => setStats(data))
             .catch(err => console.error("Error fetching stats:", err));

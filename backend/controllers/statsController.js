@@ -81,8 +81,8 @@ exports.getPeakHours = async (req, res) => {
 
 exports.getInventoryForecast = async (req, res) => {
     try {
-        // 1. Get current active patients (Waiting/Consulting)
-        const patients = await Patient.find({ status: { $in: ['Waiting', 'Consulting'] } });
+        // 1. Get current active patients (Waiting/In-Consultation)
+        const patients = await Patient.find({ status: { $in: ['Waiting', 'In-Consultation'] } });
 
         if (patients.length === 0) {
             return res.json([]);

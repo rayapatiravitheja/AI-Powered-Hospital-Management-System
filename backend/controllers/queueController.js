@@ -178,16 +178,3 @@ exports.getWaitStats = async (req, res) => {
         res.status(500).json({ message: err.message });
     }
 };
-
-// Helper sync
-exports.syncQueueWithDB = async () => {
-    try {
-        const activePatients = await Patient.find({ status: 'Waiting' });
-        for (const p of activePatients) {
-            await queue.push(p);
-        }
-        console.log(`Queue synced with ${activePatients.length} patients.`);
-    } catch (err) {
-        console.error('Queue sync error:', err);
-    }
-};

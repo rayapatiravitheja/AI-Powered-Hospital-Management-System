@@ -1,4 +1,5 @@
 import axios from 'axios';
+import { API_BASE } from './config';
 
 let isRefreshing = false;
 let pendingRequests = [];
@@ -46,7 +47,7 @@ const setupApiAuth = () => {
             isRefreshing = true;
 
             try {
-                const refreshResponse = await axios.post('http://localhost:5000/api/auth/refresh');
+                const refreshResponse = await axios.post(`${API_BASE}/auth/refresh`);
                 const newToken = refreshResponse.data?.token;
                 if (newToken) {
                     localStorage.setItem('token', newToken);

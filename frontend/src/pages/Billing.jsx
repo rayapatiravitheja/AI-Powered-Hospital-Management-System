@@ -47,8 +47,6 @@ const Billing = () => {
             });
             setActiveBill(res.data);
             fetchAllBills();
-            setActiveBill(res.data);
-            fetchAllBills();
             toast.success('Payment processed successfully');
         } catch {
             toast.error('Payment processing failed');

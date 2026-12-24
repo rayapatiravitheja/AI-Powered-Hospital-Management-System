@@ -57,15 +57,12 @@ const Pharmacy = () => {
 
     const handleDispense = async () => {
         try {
-            // In a real system, we'd update a 'dispensed' status. 
-            // Here, we'll mark the bill as processed if it wasn't already paid, 
-            // or just show a success message.
-            // or just show a success message.
+            await axios.put(`http://localhost:5000/api/bills/dispense/${activeBill._id}`);
             toast.success(`Medicines dispensed for ${activeBill.patientName}!`);
             setActiveBill(null);
             setBillSearch('');
-        } catch {
-            toast.error('Error dispensing medicines');
+        } catch (err) {
+            toast.error(err.response?.data?.message || 'Error dispensing medicines');
         }
     };
 
@@ -74,7 +71,6 @@ const Pharmacy = () => {
         try {
             await axios.post('http://localhost:5000/api/medicines', newMedicine);
             setShowAddModal(false);
-            setNewMedicine({ name: '', category: 'Pain & Fever', price: '', description: '' });
             setNewMedicine({ name: '', category: 'Pain & Fever', price: '', description: '' });
             fetchMedicines();
             toast.success('Medicine added to inventory');

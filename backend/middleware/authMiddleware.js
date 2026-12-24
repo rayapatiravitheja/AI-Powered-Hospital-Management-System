@@ -18,7 +18,13 @@ const protect = async (req, res, next) => {
     }
 
     try {
-        const decoded = jwt.verify(token, process.env.JWT_SECRET || 'secret123');
+        const secret = process.env.NODE_ENV === 'production'
+            ? process.env.JWT_SECRET
+            : (process.env.JWT_SECRET || 'secret123');
+        if (!secret) {
+            return res.status(500).json({ message: 'Server JWT configuration missing' });
+        }
+        const decoded = jwt.verify(token, secret);
         req.user = decoded;
         return next();
     } catch (error) {

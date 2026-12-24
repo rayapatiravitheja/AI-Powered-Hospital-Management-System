@@ -40,7 +40,7 @@ const useStore = create((set) => ({
 
     logout: async () => {
         try {
-            await axios.post('http://localhost:5000/api/auth/logout');
+            await axios.post(`${API_BASE}/auth/logout`);
         } catch (err) {
             console.error('Logout error:', err);
         }
@@ -69,7 +69,7 @@ const useStore = create((set) => ({
     fetchQueue: async () => {
         set({ loadingQueue: true });
         try {
-            const res = await axios.get('http://localhost:5000/api/queue');
+            const res = await axios.get(`${API_BASE}/queue`);
             set({
                 patients: res.data.waiting || [],
                 consultingPatients: res.data.consulting || [],
@@ -83,7 +83,7 @@ const useStore = create((set) => ({
 
     fetchStats: async () => {
         try {
-            const res = await axios.get('http://localhost:5000/api/queue/stats');
+            const res = await axios.get(`${API_BASE}/queue/stats`);
             set({ queueStats: res.data });
         } catch (err) {
             console.error('Fetch stats error:', err);
@@ -113,28 +113,28 @@ const useStore = create((set) => ({
 
     fetchMedicines: async () => {
         try {
-            const res = await axios.get('http://localhost:5000/api/medicines');
+            const res = await axios.get(`${API_BASE}/medicines`);
             set({ medicines: res.data });
         } catch (err) { console.error(err); }
     },
 
     fetchFacilities: async () => {
         try {
-            const res = await axios.get('http://localhost:5000/api/facilities');
+            const res = await axios.get(`${API_BASE}/facilities`);
             set({ facilities: res.data });
         } catch (err) { console.error(err); }
     },
 
     fetchFollowUpEligible: async () => {
         try {
-            const res = await axios.get('http://localhost:5000/api/patients/follow-up/eligible');
+            const res = await axios.get(`${API_BASE}/patients/follow-up/eligible`);
             set({ followUpEligible: res.data });
         } catch (err) { console.error(err); }
     },
 
     fetchFollowUpFlagged: async () => {
         try {
-            const res = await axios.get('http://localhost:5000/api/patients/follow-up/flagged');
+            const res = await axios.get(`${API_BASE}/patients/follow-up/flagged`);
             set({ followUpFlagged: res.data });
         } catch (err) { console.error(err); }
     },
