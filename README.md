@@ -1,203 +1,38 @@
 # 🏥 AI-Powered Hospital Management System (HQMS)
 
-> An intelligent, role-based hospital management platform that combines **AI-powered patient triage, real-time queue management, EHR, appointments, billing, pharmacy, and automated resource allocation** into a unified healthcare workflow system.
+> An intelligent, role-based hospital management platform combining **AI-powered patient triage, real-time Socket.IO queue management, EHR, appointments, billing, pharmacy inventory, and automated doctor/room allocation** into a unified clinical workflow system.
 
 ---
 
-## 🚀 Overview
+## 🌐 Live Deployment
 
-**HQMS (Hospital Queue & Management System)** is a full-stack hospital workflow platform designed to digitize and streamline day-to-day clinical and administrative operations.
-
-The system connects **patients, doctors, receptionists, pharmacists, and administrators** through role-specific dashboards while using AI-assisted triage and real-time communication to improve patient prioritization and hospital workflow efficiency.
+| Service | Platform | URL |
+| :--- | :--- | :--- |
+| **Frontend** | Cloudflare Pages | https://ai-powered-hospital-management-system.pages.dev/ |
+| **ML Service** | Render (Python 3) | https://ai-powered-hospital-management-system-ml.onrender.com/ |
+| **Backend API** | Node.js + Cloudflare Tunnel | Exposed via `VITE_API_URL` |
+| **Database** | MongoDB Atlas (M0) | `hqms` database |
 
 ---
 
 ## ✨ Key Features
 
-### 🤖 AI-Powered Patient Triage
-
-- AI-based symptom and severity analysis.
-- Flask-based machine learning service.
-- `scikit-learn` model for severity prediction.
-- Automatic fallback severity logic if the ML service is unavailable.
-- Helps prioritize emergency and high-severity patients.
-
-### 🎫 Real-Time Queue Management
-
-- Token-based patient registration.
-- Live queue updates using Socket.IO.
-- Emergency/priority queue handling.
-- Queue statistics and monitoring.
-- Next-patient dispatch.
-- Patient completion tracking.
-
-### 👨‍⚕️ Doctor & Room Assignment
-
-- Automatic doctor assignment during patient registration.
-- Automatic room allocation based on availability.
-- Doctor weekly shift configuration.
-- Reduces manual coordination and waiting time.
-
-### 🩺 Electronic Health Records (EHR)
-
-- Complete patient visit timeline.
-- Medical history tracking.
-- Visit records and clinical information.
-- Manual/automatic audit provenance.
-- EHR filtering.
-- PDF report export.
-
-### 💊 Pharmacy & Medicine Management
-
-- Medicine inventory management.
-- Stock tracking.
-- Automatic inventory reduction during billing.
-- Symptom-based medicine recommendations.
-- Pharmacist dashboard.
-- Previous billing information.
-
-### 💳 Billing Management
-
-- Draft billing workflow.
-- Bill finalization.
-- Automatic bill number generation.
-- Unique bill number enforcement.
-- Inventory stock reduction after billing.
-- Billing history.
-
-### 📅 Appointment Scheduling
-
-- Doctor availability management.
-- Weekly doctor shift configuration.
-- Automatic appointment slot generation.
-- Conflict detection.
-- Appointment status management.
-
-### 🏢 Hospital Facilities
-
-- Facility management.
-- Facility availability tracking.
-- Symptom-based facility recommendations.
-- Integration with patient workflow.
-
-### 🔐 Authentication & Authorization
-
-- JWT authentication.
-- Access and refresh token system.
-- HTTP-only cookies.
-- Role-based authorization.
-- Protected API routes.
-- Role-aware frontend navigation.
-
----
-
-## 👥 User Roles
-
-| Role                | Responsibilities                                                     |
-| ------------------- | -------------------------------------------------------------------- |
-| 👨‍💼 **Admin**        | Manage users, doctors, medicines, facilities and hospital operations |
-| 👨‍⚕️ **Doctor**       | Manage patients, consultations, EHR and appointments                 |
-| 🧑‍💼 **Receptionist** | Register patients, generate tokens, manage queues and appointments   |
-| 💊 **Pharmacist**   | Manage medicines, inventory and billing information                  |
-
----
-
-## 🧠 AI Triage Workflow
-
-```text
-Patient Symptoms
-       │
-       ▼
-Patient Registration
-       │
-       ▼
-Node.js / Express Backend
-       │
-       ▼
-Flask ML Service
-       │
-       ▼
-Scikit-learn Model
-       │
-       ▼
-Severity Prediction
-       │
-       ├── Emergency
-       ├── High
-       ├── Medium
-       └── Low
-       │
-       ▼
-Queue Prioritization
-       │
-       ▼
-Doctor Assignment
-```
-
-If the ML service is unavailable, HQMS uses a **fallback severity classification mechanism** to maintain system availability.
-
----
-
-## 🏗️ System Architecture
-
-```text
-                    ┌──────────────────────┐
-                    │   React + Vite UI    │
-                    │  Tailwind Dashboard  │
-                    └──────────┬───────────┘
-                               │
-                       REST API / Socket.IO
-                               │
-                               ▼
-                    ┌──────────────────────┐
-                    │   Node.js + Express  │
-                    │      Backend API      │
-                    └──────┬─────────┬─────┘
-                           │         │
-                ┌──────────┘         └──────────┐
-                ▼                               ▼
-        ┌──────────────┐                ┌──────────────┐
-        │    MongoDB   │                │  Flask ML    │
-        │   Database   │                │   Service    │
-        └──────────────┘                └──────┬───────┘
-                                               │
-                                               ▼
-                                        Scikit-learn
-                                            Model
-```
+* **🤖 AI-Powered Patient Triage & Department Routing**: Flask + `scikit-learn` (`RandomForestClassifier` for vitals-based severity prediction, `CalibratedClassifierCV(LinearSVC)` for NLP department routing), with automatic fallback logic.
+* **🎫 Real-Time Queue Management**: Max-heap `PriorityQueue` (with optional Redis `QueueProvider`), live Socket.IO updates (`queue_updated`, `call_patient`, `emergency_alert`), and lobby display screen (`/display`).
+* **🩺 Electronic Health Records (EHR)**: Patient visit timelines, drug interaction & allergy safety alerts, file uploads (`multer`), HL7 FHIR R4 export, and audit logging.
+* **📅 Appointment Scheduling**: Shift-aware 15-minute slot generation, conflict detection, and AI-driven intelligent booking.
+* **💊 Pharmacy & Billing**: Draft/finalized bills, automatic medicine stock decrement, dispensing tracking (`PUT /api/bills/dispense/:id`), and billing history.
+* **🏢 Facilities & Doctors**: 45 hospital facilities across 14 departments and 72+ seeded doctors with availability toggles and weekly shift configuration.
+* **🔐 Security & RBAC**: JWT access/refresh tokens, HTTP-only cookies, `helmet`, rate limiting, NoSQL/XSS sanitization, and role-based route protection.
 
 ---
 
 ## 🛠️ Tech Stack
 
-### Frontend
-
-- React
-- Vite
-- Tailwind CSS
-- Axios
-- Recharts
-- jsPDF
-- Socket.IO Client
-
-### Backend
-
-- Node.js
-- Express.js
-- Mongoose
-- Socket.IO
-- JWT
-
-### AI / Machine Learning
-
-- Python
-- Flask
-- scikit-learn
-- Joblib
-
-### Database
-
-- MongoDB
+* **Frontend**: React 19, Vite, Tailwind CSS v4, Zustand, Axios, Recharts, Socket.IO Client, jsPDF
+* **Backend**: Node.js, Express.js, Mongoose, Socket.IO, JWT, Joi, Multer
+* **AI / ML**: Python, Flask, scikit-learn, pandas, numpy, joblib
+* **Database**: MongoDB (Atlas / Local)
 
 ---
 
@@ -205,13 +40,16 @@ If the ML service is unavailable, HQMS uses a **fallback severity classification
 
 ```text
 HQMS/
-│
 ├── frontend/
-│   ├── src/
 │   ├── public/
-│   ├── package.json
-│   └── ...
-│
+│   │   └── logo.svg
+│   ├── src/
+│   │   ├── components/
+│   │   ├── pages/
+│   │   ├── store/
+│   │   ├── apiSetup.js
+│   │   └── config.js
+│   └── package.json
 ├── backend/
 │   ├── config/
 │   ├── controllers/
@@ -221,205 +59,72 @@ HQMS/
 │   ├── routes/
 │   ├── tests/
 │   ├── utils/
-│   ├── package.json
-│   └── ...
-│
+│   ├── server.js
+│   └── package.json
 ├── ml_service/
 │   ├── app.py
 │   ├── train_model.py
 │   ├── test_app.py
-│   ├── requirements.txt
-│   └── ...
-│
-└── README.md
+│   └── requirements.txt
+└── docker-compose.yml
 ```
 
 ---
 
-# ⚙️ Installation & Setup
+## ⚙️ Local Setup
 
-## Prerequisites
-
-Make sure you have installed:
-
-- Node.js
-- npm
-- Python 3.x
-- MongoDB
-- Git
-
----
-
-## 1. Clone Repository
-
-```bash
-git clone <YOUR_GITHUB_REPOSITORY_URL>
-cd HQMS
-```
-
----
-
-## 2. Backend Setup
-
+### 1. Backend
 ```bash
 cd backend
 npm install
 ```
-
-Create:
-
-```text
-backend/.env
-```
-
-Add:
-
+Create `backend/.env`:
 ```env
 MONGO_URI=mongodb://localhost:27017/hqms
 PORT=5000
 ML_SERVICE_URL=http://localhost:5001
 CLIENT_ORIGIN=http://localhost:5173
-
 JWT_SECRET=change_this_dev_jwt_secret_64chars_minimum_recommended_1234567890
 JWT_REFRESH_SECRET=change_this_dev_refresh_secret_64chars_minimum_recommended_0987654321
 ```
-
 Start backend:
-
 ```bash
 npm run dev
 ```
 
----
-
-## 3. AI/ML Service Setup
-
-Open a new terminal:
-
+### 2. ML Service
 ```bash
 cd ml_service
 pip install -r requirements.txt
+python train_model.py
 python app.py
 ```
 
-ML service:
-
-```text
-http://localhost:5001
-```
-
----
-
-## 4. Frontend Setup
-
-Open another terminal:
-
+### 3. Frontend
 ```bash
 cd frontend
 npm install
 npm run dev
 ```
-
-Frontend:
-
-```text
-http://localhost:5173
-```
-
-Optional: create `frontend/.env` to override the backend URL (defaults to `http://localhost:5000`):
-
+Optional `frontend/.env`:
 ```env
 VITE_API_URL=http://localhost:5000
 ```
 
 ---
 
-# 🔑 Default Development Accounts
+## 🔑 Default Development Accounts
 
-| Role         | Username       | Password      |
-| ------------ | -------------- | ------------- |
-| Admin        | `admin`        | `password123` |
-| Doctor       | `doctor`       | `password123` |
+| Role | Username | Password |
+| :--- | :--- | :--- |
+| Admin | `admin` | `password123` |
+| Doctor | `doctor` | `password123` |
 | Receptionist | `receptionist` | `password123` |
-| Pharmacist   | `pharmacist`   | `password123` |
-
-> ⚠️ These credentials are for local development only. Change them before production deployment.
+| Pharmacist | `pharmacist` | `password123` |
 
 ---
 
-# 🔌 API Endpoints
-
-### Authentication
-
-```text
-POST /api/auth/login
-POST /api/auth/refresh
-POST /api/auth/logout
-POST /api/auth/register
-```
-
-### Patients & EHR
-
-```text
-GET /api/patients
-GET /api/patients/:id
-GET /api/patients/:id/visits
-GET /api/patients/token/:token
-```
-
-### Queue
-
-```text
-GET /api/queue
-GET /api/queue/stats
-POST /api/queue/next
-POST /api/queue/complete/:id
-```
-
-### Doctors & Shifts
-
-```text
-GET /api/doctors
-GET /api/doctors/:id/shifts
-```
-
-### Billing
-
-```text
-POST /api/bills/draft
-PUT /api/bills/finalize/:id
-PUT /api/bills/dispense/:id
-GET /api/bills/number/:billNumber
-GET /api/bills
-```
-
-### Appointments
-
-```text
-GET /api/appointments
-GET /api/appointments/slots
-PATCH /api/appointments/:id/status
-```
-
-### Recommendations
-
-```text
-POST /api/recommendations/symptoms
-```
-
-### Facilities, Medicines & Analytics
-
-```text
-GET /api/facilities
-GET /api/medicines
-GET /api/stats/analytics
-```
-
-> Most endpoints are protected using role-based authorization.
-
----
-
-# 🧪 Testing
+## 🧪 Testing
 
 ```bash
 # Backend
@@ -433,119 +138,6 @@ python -m unittest test_app.py
 
 ---
 
-# 🔄 Core Hospital Workflow
+## 📜 License
 
-```text
-Patient Registration
-        │
-        ▼
-AI Triage & Severity Analysis
-        │
-        ▼
-Automatic Doctor / Room Assignment
-        │
-        ▼
-Token Generation
-        │
-        ▼
-Real-Time Queue
-        │
-        ▼
-Doctor Consultation
-        │
-        ▼
-EHR Visit Record
-        │
-        ├───────────────┐
-        ▼               ▼
-   Prescription      Facility
-        │
-        ▼
-Pharmacy / Billing
-        │
-        ▼
-Inventory Update
-        │
-        ▼
-Final Bill & Patient History
-```
-
----
-
-# ⚡ Real-Time Queue Architecture
-
-HQMS uses **Socket.IO** to synchronize queue updates between hospital users in real time.
-
-```text
-Receptionist
-     │
-     │ Patient Registration
-     ▼
-Backend Server
-     │
-     │ Socket.IO Event
-     ▼
-Doctor Dashboard
-     │
-     ▼
-Live Queue Update
-```
-
-This allows doctors and staff to see queue changes without manually refreshing the application.
-
----
-
-# 🗄️ Database & Seed Data
-
-HQMS uses **MongoDB** as its primary database.
-
-The backend automatically initializes development seed data during startup, including:
-
-- Users
-- Doctors
-- Facilities
-- Medicines
-
-Bill numbers are generated atomically and enforced as unique identifiers to prevent duplicate billing numbers.
-
----
-
-# 🔒 Security
-
-HQMS includes:
-
-- JWT authentication
-- Access & refresh tokens
-- HTTP-only cookies
-- Role-based authorization
-- Protected API endpoints
-- Role-aware navigation
-- Environment-based configuration
-- Unique bill number enforcement
-- EHR audit provenance
-
-> For production deployment, use HTTPS, secure cookies, strong secrets, rate limiting, input validation, monitoring, and managed secret storage.
-
----
-
-# 🚀 Future Enhancements
-
-- 📱 Patient & Doctor mobile applications
-- 🔔 SMS / Email / Push notifications
-- 🧠 Advanced AI-assisted diagnosis
-- 📊 Predictive patient volume forecasting
-- 🏥 Multi-hospital and multi-branch support
-- 💳 Online payment integration
-- 📄 Automated medical report generation
-- 🗣️ Voice-assisted patient registration
-- 📈 Advanced hospital analytics
-- ☁️ Cloud-native deployment
-- 🛡️ Advanced audit and security monitoring
-
----
-
-# 📜 License
-
-This project is licensed under the **MIT License**.
-
-> **HQMS — Connecting AI, clinical workflows, and hospital operations in one intelligent platform.**
+MIT License
